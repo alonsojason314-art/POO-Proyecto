@@ -3,8 +3,9 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Vector;
 import javax.swing.*;
 
 public class CrearPlaylist extends JDialog {
@@ -14,7 +15,7 @@ public class CrearPlaylist extends JDialog {
     private static final Color CAMPO = new Color(0x1A, 0x1A, 0x1A);
 
     private JTextField txtNombrePlaylist;
-    private final List<JCheckBox> checksCanciones = new ArrayList<>();
+    private final Vector<JCheckBox> checksCanciones = new Vector<>();
 
     public CrearPlaylist(Frame parent) {
         super(parent, "Cosmos - Crear Nueva Playlist", true);
@@ -85,7 +86,12 @@ public class CrearPlaylist extends JDialog {
         btnCrear.setFont(new Font("SansSerif", Font.BOLD, 14));
         btnCrear.setFocusPainted(false);
         btnCrear.setBorderPainted(false);
-        btnCrear.addActionListener(e -> guardarPlaylist());
+        btnCrear.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guardarPlaylist();
+            }
+        });
         sur.add(btnCrear, BorderLayout.CENTER);
 
         add(sur, BorderLayout.SOUTH);
@@ -98,7 +104,7 @@ public class CrearPlaylist extends JDialog {
             return;
         }
 
-        List<Cancion> seleccionadas = new ArrayList<>();
+        Vector<Cancion> seleccionadas = new Vector<>();
         for (JCheckBox chk : checksCanciones) {
             if (chk.isSelected()) {
                 seleccionadas.add((Cancion) chk.getClientProperty("cancion"));
@@ -111,10 +117,7 @@ public class CrearPlaylist extends JDialog {
         }
 
         DatosCosmos.PLAYLISTS.put(nombre, seleccionadas);
-        JOptionPane.showMessageDialog(this, "Playlist '" + nombre + "' creada con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-        dispose();
-        DatosCosmos.PLAYLISTS.put(nombre, seleccionadas);
-        DatosCosmos.ordenarYGuardar(); // <-- Guarda la nueva playlist en el archivo
+        DatosCosmos.ordenarYGuardar(); // Guarda la nueva playlist en el archivo
         JOptionPane.showMessageDialog(this, "Playlist '" + nombre + "' creada con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
         dispose();
     }

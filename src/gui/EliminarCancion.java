@@ -3,9 +3,11 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.List;
+import java.util.Vector;
 import javax.swing.*;
 
 public class EliminarCancion extends JDialog {
@@ -53,7 +55,12 @@ public class EliminarCancion extends JDialog {
                 BorderFactory.createEmptyBorder(4, 8, 4, 8)));
 
         JButton btnBuscar = crearBoton("Buscar Clave / Título");
-        btnBuscar.addActionListener(e -> buscarPorTexto());
+        btnBuscar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                buscarPorTexto();
+            }
+        });
 
         filaBuscar.add(txtBusqueda, BorderLayout.CENTER);
         filaBuscar.add(btnBuscar, BorderLayout.EAST);
@@ -62,7 +69,12 @@ public class EliminarCancion extends JDialog {
         comboCanciones = new JComboBox<>();
         comboCanciones.setBackground(CAMPO);
         comboCanciones.setForeground(Color.WHITE);
-        comboCanciones.addActionListener(e -> seleccionarDesdeCombo());
+        comboCanciones.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarDesdeCombo();
+            }
+        });
 
         norte.add(filaBuscar);
         norte.add(comboCanciones);
@@ -96,14 +108,19 @@ public class EliminarCancion extends JDialog {
 
         JButton btnEliminar = crearBoton("Eliminar Canción");
         btnEliminar.setPreferredSize(new Dimension(180, 40));
-        btnEliminar.addActionListener(e -> confirmarEliminacion());
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                confirmarEliminacion();
+            }
+        });
         sur.add(btnEliminar);
 
         add(sur, BorderLayout.SOUTH);
     }
 
     private JButton crearBoton(String texto) {
-        JButton btn = new JButton(texto);
+        final JButton btn = new JButton(texto);
         btn.setBackground(ROSA);
         btn.setForeground(Color.WHITE);
         btn.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -181,19 +198,10 @@ public class EliminarCancion extends JDialog {
 
         if (resp == JOptionPane.YES_OPTION) {
             DatosCosmos.CANCIONES.remove(cancionSeleccionada);
-            for (List<Cancion> lista : DatosCosmos.PLAYLISTS.values()) {
+            for (Vector<Cancion> lista : DatosCosmos.PLAYLISTS.values()) {
                 lista.remove(cancionSeleccionada);
             }
-            JOptionPane.showMessageDialog(this, "Canción eliminada correctamente.", "Eliminada", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-        }
-        
-        if (resp == JOptionPane.YES_OPTION) {
-            DatosCosmos.CANCIONES.remove(cancionSeleccionada);
-            for (List<Cancion> lista : DatosCosmos.PLAYLISTS.values()) {
-                lista.remove(cancionSeleccionada);
-            }
-            DatosCosmos.ordenarYGuardar(); // <-- Guarda la eliminación en el archivo
+            DatosCosmos.ordenarYGuardar(); // Guarda la eliminación en el archivo
             JOptionPane.showMessageDialog(this, "Canción eliminada correctamente.", "Eliminada", JOptionPane.INFORMATION_MESSAGE);
             dispose();
         }

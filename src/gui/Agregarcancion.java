@@ -3,6 +3,8 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -99,7 +101,12 @@ public class Agregarcancion extends JDialog {
         JButton btnSubirImg = crearBoton("Subir Portada");
         btnSubirImg.setFont(new Font("SansSerif", Font.BOLD, 12));
         btnSubirImg.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnSubirImg.addActionListener(e -> seleccionarImagen());
+        btnSubirImg.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarImagen();
+            }
+        });
         panelImg.add(btnSubirImg);
 
         panelCentral.add(panelImg, BorderLayout.EAST);
@@ -132,11 +139,21 @@ public class Agregarcancion extends JDialog {
         btnLimpiar.setFocusPainted(false);
         btnLimpiar.setBorder(BorderFactory.createLineBorder(ROSA, 1));
         btnLimpiar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnLimpiar.addActionListener(e -> limpiar());
+        btnLimpiar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                limpiar();
+            }
+        });
 
         JButton btnGuardar = crearBoton("Agregar Canción");
         btnGuardar.setPreferredSize(new Dimension(160, 38));
-        btnGuardar.addActionListener(e -> guardar());
+        btnGuardar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guardar();
+            }
+        });
 
         panelBotones.add(btnLimpiar);
         panelBotones.add(btnGuardar);
@@ -163,7 +180,7 @@ public class Agregarcancion extends JDialog {
     }
 
     private JButton crearBoton(String texto) {
-        JButton btn = new JButton(texto);
+        final JButton btn = new JButton(texto);
         btn.setBackground(ROSA);
         btn.setForeground(Color.WHITE);
         btn.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -179,36 +196,33 @@ public class Agregarcancion extends JDialog {
         return btn;
     }
 
-private void seleccionarImagen() {
-    JFileChooser chooser = new JFileChooser();
-    chooser.setFileFilter(new FileNameExtensionFilter("Imágenes (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
-    if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-        File archivoOrigen = chooser.getSelectedFile();
-        try {
-            // Carpeta 'portadas' en la raíz del proyecto
-            File carpetaDestino = new File("portadas");
-            if (!carpetaDestino.exists()) {
-                carpetaDestino.mkdirs();
+    private void seleccionarImagen() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileFilter(new FileNameExtensionFilter("Imágenes (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File archivoOrigen = chooser.getSelectedFile();
+            try {
+                // Carpeta 'portadas' en la raíz del proyecto
+                File carpetaDestino = new File("portadas");
+                if (!carpetaDestino.exists()) {
+                    carpetaDestino.mkdirs();
+                }
+
+                File archivoDestino = new File(carpetaDestino, archivoOrigen.getName());
+                java.nio.file.Files.copy(
+                        archivoOrigen.toPath(),
+                        archivoDestino.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+                // Guardamos solo la ruta relativa: "portadas/archivo.png"
+                rutaImagenSeleccionada = "portadas/" + archivoOrigen.getName();
+                lblRutaImg.setText(archivoOrigen.getName());
+                lblPreviewImg.setIcon(DatosCosmos.cargarIcono(rutaImagenSeleccionada, 110, 110));
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error al copiar la imagen: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
-
-            // Guardar copia con nombre único o el nombre original
-            File archivoDestino = new File(carpetaDestino, archivoOrigen.getName());
-            java.nio.file.Files.copy(
-                archivoOrigen.toPath(),
-                archivoDestino.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING
-            );
-
-            // Guardamos solo la RUTA RELATIVA: "portadas/archivo.png"
-            rutaImagenSeleccionada = "portadas/" + archivoOrigen.getName();
-            lblRutaImg.setText(archivoOrigen.getName());
-            lblPreviewImg.setIcon(DatosCosmos.cargarIcono(rutaImagenSeleccionada, 110, 110));
-
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error al copiar la imagen: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-}
 
     private void limpiar() {
         txtClave.setText("");
@@ -234,13 +248,13 @@ private void seleccionarImagen() {
         String duracion = txtDuracion.getText().trim();
         String letra = txtLetra.getText().trim();
 
-        // 1. Validar que todos los campos obligatorios estén llenos
+        // 1. Campos obligatorios
         if (clave.isEmpty() || titulo.isEmpty() || artista.isEmpty() || album.isEmpty() || anio.isEmpty() || duracion.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Todos los campos (Clave, Título, Artista, Álbum, Año y Duración) son obligatorios.", "Campos incompletos", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // 2. Validar unicidad de clave y título
+        // 2. Clave y título únicos
         for (Cancion c : DatosCosmos.CANCIONES) {
             if (c.getClave().equalsIgnoreCase(clave)) {
                 JOptionPane.showMessageDialog(this, "Ya existe una canción registrada con la clave: " + clave, "Clave duplicada", JOptionPane.ERROR_MESSAGE);
@@ -252,13 +266,13 @@ private void seleccionarImagen() {
             }
         }
 
-        // 3. Validar formato de Año
+        // 3. Formato de año
         if (!DatosCosmos.esAnioValido(anio)) {
             JOptionPane.showMessageDialog(this, "El Año debe ser un número de 4 dígitos entre 1900 y 2026 (ej. 2020).", "Año inválido", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        // 4. Validar formato de Duración (mm:ss)
+        // 4. Formato de duración (mm:ss)
         if (!DatosCosmos.esDuracionValida(duracion)) {
             JOptionPane.showMessageDialog(this, "La Duración debe tener formato mm:ss con segundos entre 00 y 59 (ej. 03:45 o 4:20).", "Duración inválida", JOptionPane.ERROR_MESSAGE);
             return;

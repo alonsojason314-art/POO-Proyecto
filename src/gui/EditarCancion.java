@@ -3,6 +3,8 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -44,14 +46,24 @@ public class EditarCancion extends JDialog {
         filaClave.setBackground(FONDO);
         txtBuscarClave = crearCampo();
         JButton btnCargar = crearBoton("Buscar Clave");
-        btnCargar.addActionListener(e -> cargarPorClave());
+        btnCargar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                cargarPorClave();
+            }
+        });
         filaClave.add(txtBuscarClave, BorderLayout.CENTER);
         filaClave.add(btnCargar, BorderLayout.EAST);
 
         comboCanciones = new JComboBox<>();
         comboCanciones.setBackground(CAMPO);
         comboCanciones.setForeground(Color.WHITE);
-        comboCanciones.addActionListener(e -> seleccionarDeCombo());
+        comboCanciones.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarDeCombo();
+            }
+        });
 
         panelBusqueda.add(filaClave);
         panelBusqueda.add(comboCanciones);
@@ -110,7 +122,12 @@ public class EditarCancion extends JDialog {
         JButton btnCambiarImg = crearBoton("Cambiar Portada");
         btnCambiarImg.setFont(new Font("SansSerif", Font.BOLD, 11));
         btnCambiarImg.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnCambiarImg.addActionListener(e -> seleccionarImagen());
+        btnCambiarImg.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarImagen();
+            }
+        });
         panelImg.add(btnCambiarImg);
 
         panelCentral.add(panelImg, BorderLayout.EAST);
@@ -134,7 +151,12 @@ public class EditarCancion extends JDialog {
 
         JButton btnGuardar = crearBoton("Guardar Cambios");
         btnGuardar.setPreferredSize(new Dimension(200, 40));
-        btnGuardar.addActionListener(e -> guardarCambios());
+        btnGuardar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guardarCambios();
+            }
+        });
         sur.add(btnGuardar, BorderLayout.SOUTH);
 
         add(sur, BorderLayout.SOUTH);
@@ -179,7 +201,7 @@ public class EditarCancion extends JDialog {
     }
 
     private JButton crearBoton(String texto) {
-        JButton btn = new JButton(texto);
+        final JButton btn = new JButton(texto);
         btn.setBackground(ROSA);
         btn.setForeground(Color.WHITE);
         btn.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -195,31 +217,29 @@ public class EditarCancion extends JDialog {
         return btn;
     }
 
-private void seleccionarImagen() {
-    JFileChooser chooser = new JFileChooser();
-    FileNameExtensionFilter filtro = new FileNameExtensionFilter("Imágenes (*.jpg, *.png, *.jpeg)", "jpg", "png", "jpeg");
-    chooser.setFileFilter(filtro);
-    if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-        File arch = chooser.getSelectedFile();
-        try {
-            File carpetaDestino = new File("portadas");
-            if (!carpetaDestino.exists()) {
-                carpetaDestino.mkdirs();
+    private void seleccionarImagen() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileFilter(new FileNameExtensionFilter("Imágenes (*.jpg, *.png, *.jpeg)", "jpg", "png", "jpeg"));
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File arch = chooser.getSelectedFile();
+            try {
+                File carpetaDestino = new File("portadas");
+                if (!carpetaDestino.exists()) {
+                    carpetaDestino.mkdirs();
+                }
+                File archivoDestino = new File(carpetaDestino, arch.getName());
+                java.nio.file.Files.copy(
+                        arch.toPath(),
+                        archivoDestino.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                rutaImagenSeleccionada = "portadas/" + arch.getName();
+                lblRutaImg.setText(arch.getName());
+                lblPreviewImg.setIcon(DatosCosmos.cargarIcono(rutaImagenSeleccionada, 110, 110));
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error al copiar la imagen: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
-            File archivoDestino = new File(carpetaDestino, arch.getName());
-            java.nio.file.Files.copy(
-                arch.toPath(),
-                archivoDestino.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING
-            );
-            rutaImagenSeleccionada = "portadas/" + arch.getName();
-            lblRutaImg.setText(arch.getName());
-            lblPreviewImg.setIcon(DatosCosmos.cargarIcono(rutaImagenSeleccionada, 110, 110));
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error al copiar la imagen: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-}
 
     private void cargarPorClave() {
         String q = txtBuscarClave.getText().trim();

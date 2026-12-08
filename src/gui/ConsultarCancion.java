@@ -3,6 +3,8 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.*;
 
 public class ConsultarCancion extends JDialog {
@@ -45,7 +47,12 @@ public class ConsultarCancion extends JDialog {
         btnBuscar.setForeground(Color.WHITE);
         btnBuscar.setFocusPainted(false);
         btnBuscar.setBorderPainted(false);
-        btnBuscar.addActionListener(e -> buscar());
+        btnBuscar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                buscar();
+            }
+        });
         top.add(btnBuscar, BorderLayout.EAST);
 
         add(top, BorderLayout.NORTH);

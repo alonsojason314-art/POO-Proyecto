@@ -6,18 +6,19 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.print.*;
 import java.io.File;
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Vector;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
 public class DatosCosmos {
 
-    public static final List<Cancion> CANCIONES = new ArrayList<>();
-    public static final Map<String, List<Cancion>> PLAYLISTS = new LinkedHashMap<>();
+    public static final Vector<Cancion> CANCIONES = new Vector<>();
+    public static final Map<String, Vector<Cancion>> PLAYLISTS = new LinkedHashMap<>();
 
     public static final String[] GENEROS = {
         "Pop", "Rock", "Hip Hop / Rap", "Synthwave", "City Pop",
@@ -38,23 +39,26 @@ public class DatosCosmos {
         Object cancionesGuardadas = GESTOR.cargar(ARCHIVO_CANCIONES);
         Object playlistsGuardadas = GESTOR.cargar(ARCHIVO_PLAYLISTS);
 
-        if (cancionesGuardadas instanceof List<?>) {
+        if (cancionesGuardadas instanceof Collection<?>) {
             CANCIONES.clear();
-            CANCIONES.addAll((List<Cancion>) cancionesGuardadas);
+            CANCIONES.addAll((Collection<Cancion>) cancionesGuardadas);
         } else {
             cargarCancionesPorDefecto();
         }
 
         if (playlistsGuardadas instanceof Map<?, ?>) {
             PLAYLISTS.clear();
-            PLAYLISTS.putAll((Map<String, List<Cancion>>) playlistsGuardadas);
+            // Convierte a Vector las listas guardadas con la versión anterior
+            for (Map.Entry<?, ?> p : ((Map<?, ?>) playlistsGuardadas).entrySet()) {
+                PLAYLISTS.put((String) p.getKey(), new Vector<>((Collection<Cancion>) p.getValue()));
+            }
         } else if (PLAYLISTS.isEmpty() && CANCIONES.size() >= 6) {
-            List<Cancion> favs = new ArrayList<>();
+            Vector<Cancion> favs = new Vector<>();
             favs.add(CANCIONES.get(0));
             favs.add(CANCIONES.get(3));
             PLAYLISTS.put("Favoritas Cosmos", favs);
 
-            List<Cancion> synth = new ArrayList<>();
+            Vector<Cancion> synth = new Vector<>();
             synth.add(CANCIONES.get(1));
             synth.add(CANCIONES.get(2));
             PLAYLISTS.put("Noche Synthwave", synth);
@@ -82,12 +86,15 @@ public class DatosCosmos {
      * y guarda las listas en los archivos binarios mediante GestorArchivos.
      */
     public static void ordenarYGuardar() {
-        Collections.sort(CANCIONES, (Cancion c1, Cancion c2) -> {
-            String t1 = c1.getTitulo() == null ? "" : c1.getTitulo().trim();
-            String t2 = c2.getTitulo() == null ? "" : c2.getTitulo().trim();
-            return t1.compareToIgnoreCase(t2);
+        Collections.sort(CANCIONES, new Comparator<Cancion>() {
+            @Override
+            public int compare(Cancion c1, Cancion c2) {
+                String t1 = c1.getTitulo() == null ? "" : c1.getTitulo().trim();
+                String t2 = c2.getTitulo() == null ? "" : c2.getTitulo().trim();
+                return t1.compareToIgnoreCase(t2);
+            }
         });
-        GESTOR.guardar(new ArrayList<>(CANCIONES), ARCHIVO_CANCIONES);
+        GESTOR.guardar(new Vector<>(CANCIONES), ARCHIVO_CANCIONES);
         GESTOR.guardar(new LinkedHashMap<>(PLAYLISTS), ARCHIVO_PLAYLISTS);
     }
 
@@ -176,7 +183,7 @@ public class DatosCosmos {
         return new ImageIcon(bi);
     }
 
-    public static void imprimirLetraCancion(Component parent, Cancion cancion) {
+    public static void imprimirLetraCancion(Component parent, final Cancion cancion) {
         if (cancion == null) {
             JOptionPane.showMessageDialog(parent, "Selecciona una canción primero.", "Imprimir Letra", JOptionPane.WARNING_MESSAGE);
             return;
@@ -185,34 +192,37 @@ public class DatosCosmos {
         PrinterJob job = PrinterJob.getPrinterJob();
         job.setJobName("Letra - " + cancion.getTitulo());
 
-        job.setPrintable((Graphics g, PageFormat pf, int pageIndex) -> {
-            if (pageIndex > 0) return Printable.NO_SUCH_PAGE;
+        job.setPrintable(new Printable() {
+            @Override
+            public int print(Graphics g, PageFormat pf, int pageIndex) throws PrinterException {
+                if (pageIndex > 0) return Printable.NO_SUCH_PAGE;
 
-            Graphics2D g2d = (Graphics2D) g;
-            g2d.translate(pf.getImageableX(), pf.getImageableY());
+                Graphics2D g2d = (Graphics2D) g;
+                g2d.translate(pf.getImageableX(), pf.getImageableY());
 
-            int y = 40;
-            ImageIcon icono = cargarIcono(cancion.getRutaImagen(), 60, 60);
-            if (icono != null) {
-                g2d.drawImage(icono.getImage(), 40, y - 20, 60, 60, null);
+                int y = 40;
+                ImageIcon icono = cargarIcono(cancion.getRutaImagen(), 60, 60);
+                if (icono != null) {
+                    g2d.drawImage(icono.getImage(), 40, y - 20, 60, 60, null);
+                }
+
+                g2d.setFont(new Font("SansSerif", Font.BOLD, 16));
+                g2d.drawString("Canción: " + cancion.getTitulo(), 115, y);
+                g2d.setFont(new Font("SansSerif", Font.PLAIN, 12));
+                g2d.drawString("Artista: " + cancion.getArtista() + " | Álbum: " + cancion.getAlbum(), 115, y + 20);
+                g2d.drawString("Duración: " + cancion.getDuracion(), 115, y + 38);
+
+                y += 70;
+                g2d.drawLine(40, y, (int) pf.getImageableWidth() - 40, y);
+                y += 30;
+
+                g2d.setFont(new Font("SansSerif", Font.PLAIN, 12));
+                for (String linea : cancion.getLetra().split("\n")) {
+                    g2d.drawString(linea, 40, y);
+                    y += 18;
+                }
+                return Printable.PAGE_EXISTS;
             }
-
-            g2d.setFont(new Font("SansSerif", Font.BOLD, 16));
-            g2d.drawString("Canción: " + cancion.getTitulo(), 115, y);
-            g2d.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            g2d.drawString("Artista: " + cancion.getArtista() + " | Álbum: " + cancion.getAlbum(), 115, y + 20);
-            g2d.drawString("Duración: " + cancion.getDuracion(), 115, y + 38);
-
-            y += 70;
-            g2d.drawLine(40, y, (int) pf.getImageableWidth() - 40, y);
-            y += 30;
-
-            g2d.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            for (String linea : cancion.getLetra().split("\n")) {
-                g2d.drawString(linea, 40, y);
-                y += 18;
-            }
-            return Printable.PAGE_EXISTS;
         });
 
         if (job.printDialog()) {

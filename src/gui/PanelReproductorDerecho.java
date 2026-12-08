@@ -3,6 +3,8 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
@@ -78,19 +80,13 @@ public class PanelReproductorDerecho extends JPanel {
         panelTop.add(barraProgreso);
         panelTop.add(Box.createVerticalStrut(10));
 
-        // Iconos más pequeños (22x22 px) y con espaciado compacto
+        // Iconos de control (22x22 px)
         JPanel panelControles = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         panelControles.setBackground(CAMPO);
-
-        JLabel btnAnterior = crearIconoControl("/recursos/anterior_48.png", "⏮");
-        JLabel btnPlay = crearIconoControl("/recursos/play_48.png", "▶");
-        JLabel btnPausa = crearIconoControl("/recursos/pausa_48.png", "⏸");
-        JLabel btnSiguiente = crearIconoControl("/recursos/siguiente_48.png", "⏭");
-
-        panelControles.add(btnAnterior);
-        panelControles.add(btnPlay);
-        panelControles.add(btnPausa);
-        panelControles.add(btnSiguiente);
+        panelControles.add(crearIconoControl("/recursos/anterior_48.png", "⏮"));
+        panelControles.add(crearIconoControl("/recursos/play_48.png", "▶"));
+        panelControles.add(crearIconoControl("/recursos/pausa_48.png", "⏸"));
+        panelControles.add(crearIconoControl("/recursos/siguiente_48.png", "⏭"));
         panelTop.add(panelControles);
 
         add(panelTop, BorderLayout.NORTH);
@@ -124,7 +120,7 @@ public class PanelReproductorDerecho extends JPanel {
         panelSur.setBackground(FONDO);
         panelSur.setBorder(BorderFactory.createEmptyBorder(5, 20, 18, 20));
 
-        JButton btnImprimir = new JButton("Imprime Letra");
+        final JButton btnImprimir = new JButton("Imprime Letra");
         btnImprimir.setPreferredSize(new Dimension(220, 40));
         btnImprimir.setBackground(ROSA);
         btnImprimir.setForeground(Color.WHITE);
@@ -140,7 +136,12 @@ public class PanelReproductorDerecho extends JPanel {
             public void mouseExited(MouseEvent e) { btnImprimir.setBackground(ROSA); }
         });
 
-        btnImprimir.addActionListener(e -> DatosCosmos.imprimirLetraCancion(this, cancionActual));
+        btnImprimir.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                DatosCosmos.imprimirLetraCancion(PanelReproductorDerecho.this, cancionActual);
+            }
+        });
         panelSur.add(btnImprimir, BorderLayout.CENTER);
 
         add(panelSur, BorderLayout.SOUTH);
@@ -148,7 +149,7 @@ public class PanelReproductorDerecho extends JPanel {
 
     private JLabel crearIconoControl(String ruta, String textoFallback) {
         JLabel lbl = new JLabel();
-        ImageIcon icon = DatosCosmos.cargarIcono(ruta, 22, 22); // Reducido de 32 a 22 px
+        ImageIcon icon = DatosCosmos.cargarIcono(ruta, 22, 22);
         if (icon != null) {
             lbl.setIcon(icon);
         } else {

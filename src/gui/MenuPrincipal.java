@@ -5,6 +5,8 @@ import control.DatosCosmos;
 import control.Resultadologin;
 import control.Usuario;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
@@ -91,7 +93,7 @@ public class MenuPrincipal extends JFrame {
                 BorderFactory.createEmptyBorder(5, 10, 5, 10)));
         add(txtPassword);
 
-        JButton btnIngresar = new JButton("Iniciar Sesión");
+        final JButton btnIngresar = new JButton("Iniciar Sesión");
         btnIngresar.setBounds(80, 460, 300, 42);
         btnIngresar.setBackground(ROSA);
         btnIngresar.setForeground(Color.WHITE);
@@ -107,8 +109,15 @@ public class MenuPrincipal extends JFrame {
             public void mouseExited(MouseEvent e) { btnIngresar.setBackground(ROSA); }
         });
 
-        btnIngresar.addActionListener(e -> autenticar());
-        txtPassword.addActionListener(e -> autenticar());
+        // El botón y la tecla Enter en la contraseña hacen lo mismo
+        ActionListener ingresar = new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                autenticar();
+            }
+        };
+        btnIngresar.addActionListener(ingresar);
+        txtPassword.addActionListener(ingresar);
         add(btnIngresar);
     }
 
@@ -144,6 +153,11 @@ public class MenuPrincipal extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new MenuPrincipal().setVisible(true));
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                new MenuPrincipal().setVisible(true);
+            }
+        });
     }
 }

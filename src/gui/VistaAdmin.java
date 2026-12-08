@@ -3,10 +3,11 @@ package gui;
 import control.Cancion;
 import control.DatosCosmos;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Vector;
 import javax.swing.*;
 
 public class VistaAdmin extends JFrame {
@@ -17,7 +18,7 @@ public class VistaAdmin extends JFrame {
     private static final Color CAMPO = new Color(0x1A, 0x1A, 0x1A);
 
     private final String nombreAdmin;
-    private final List<JButton> botonesMenu = new ArrayList<>();
+    private final Vector<JButton> botonesMenu = new Vector<>();
     private JPanel panelGridCanciones;
     private JTextField txtBuscar;
     private PanelReproductorDerecho panelDerecho;
@@ -61,47 +62,53 @@ public class VistaAdmin extends JFrame {
         JPanel panelMarca = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         panelMarca.setBackground(FONDO);
         panelMarca.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel lblIconoCL = new JLabel(DatosCosmos.cargarIcono("/recursos/CL.png", 42, 42));
-        JLabel lblLetras = new JLabel(DatosCosmos.cargarIcono("/recursos/cosmos_letras.png", 145, 38));
-        panelMarca.add(lblIconoCL);
-        panelMarca.add(lblLetras);
+        panelMarca.add(new JLabel(DatosCosmos.cargarIcono("/recursos/CL.png", 42, 42)));
+        panelMarca.add(new JLabel(DatosCosmos.cargarIcono("/recursos/cosmos_letras.png", 145, 38)));
 
         panelOpciones.add(panelMarca);
         panelOpciones.add(Box.createVerticalStrut(28));
 
-        JButton btnConsultar = crearBotonMenu("Consultar Canción", "/recursos/buscar_32.png");
-        JButton btnAgregar = crearBotonMenu("Agregar Canción", "/recursos/agregar_32.png");
-        JButton btnEditar = crearBotonMenu("Editar Canción", "/recursos/editar_32.png");
-        JButton btnEliminar = crearBotonMenu("Eliminar Canción", "/recursos/eliminar_32.png");
+        final JButton btnConsultar = crearBotonMenu("Consultar Canción", "/recursos/buscar_32.png");
+        final JButton btnAgregar = crearBotonMenu("Agregar Canción", "/recursos/agregar_32.png");
+        final JButton btnEditar = crearBotonMenu("Editar Canción", "/recursos/editar_32.png");
+        final JButton btnEliminar = crearBotonMenu("Eliminar Canción", "/recursos/eliminar_32.png");
 
-        btnConsultar.addActionListener(e -> {
-            seleccionarBoton(btnConsultar);
-            new ConsultarCancion(this).setVisible(true);
-        });
-
-        btnAgregar.addActionListener(e -> {
-            seleccionarBoton(btnAgregar);
-            Agregarcancion dlg = new Agregarcancion(this);
-            dlg.setVisible(true);
-            actualizarCatalogo(txtBuscar.getText().trim());
-        });
-
-        btnEditar.addActionListener(e -> {
-            seleccionarBoton(btnEditar);
-            EditarCancion dlg = new EditarCancion(this);
-            dlg.setVisible(true);
-            actualizarCatalogo(txtBuscar.getText().trim());
-            if (!DatosCosmos.CANCIONES.isEmpty()) {
-                panelDerecho.cargarCancion(DatosCosmos.CANCIONES.get(0));
+        btnConsultar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarBoton(btnConsultar);
+                new ConsultarCancion(VistaAdmin.this).setVisible(true);
             }
         });
 
-        btnEliminar.addActionListener(e -> {
-            seleccionarBoton(btnEliminar);
-            EliminarCancion dlg = new EliminarCancion(this);
-            dlg.setVisible(true);
-            actualizarCatalogo(txtBuscar.getText().trim());
+        btnAgregar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarBoton(btnAgregar);
+                new Agregarcancion(VistaAdmin.this).setVisible(true);
+                actualizarCatalogo(txtBuscar.getText().trim());
+            }
+        });
+
+        btnEditar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarBoton(btnEditar);
+                new EditarCancion(VistaAdmin.this).setVisible(true);
+                actualizarCatalogo(txtBuscar.getText().trim());
+                if (!DatosCosmos.CANCIONES.isEmpty()) {
+                    panelDerecho.cargarCancion(DatosCosmos.CANCIONES.get(0));
+                }
+            }
+        });
+
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarBoton(btnEliminar);
+                new EliminarCancion(VistaAdmin.this).setVisible(true);
+                actualizarCatalogo(txtBuscar.getText().trim());
+            }
         });
 
         panelOpciones.add(btnConsultar);
@@ -117,20 +124,12 @@ public class VistaAdmin extends JFrame {
         JPanel panelPerfil = new JPanel(new BorderLayout(10, 0));
         panelPerfil.setBackground(CAMPO);
         panelPerfil.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
-
-        JLabel lblIconoUser = new JLabel(DatosCosmos.cargarIcono("/recursos/LogoCos.png", 36, 36));
-        panelPerfil.add(lblIconoUser, BorderLayout.WEST);
+        panelPerfil.add(new JLabel(DatosCosmos.cargarIcono("/recursos/LogoCos.png", 36, 36)), BorderLayout.WEST);
 
         JPanel textosPerfil = new JPanel(new GridLayout(2, 1));
         textosPerfil.setBackground(CAMPO);
-        JLabel lblRol = new JLabel(nombreAdmin + " (Admin)");
-        lblRol.setForeground(Color.WHITE);
-        lblRol.setFont(new Font("SansSerif", Font.BOLD, 13));
-        JLabel lblVersion = new JLabel("Primer Version");
-        lblVersion.setForeground(ROSA);
-        lblVersion.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        textosPerfil.add(lblRol);
-        textosPerfil.add(lblVersion);
+        textosPerfil.add(crearEtiqueta(nombreAdmin + " (Admin)", Color.WHITE, Font.BOLD, 13));
+        textosPerfil.add(crearEtiqueta("Primer Version", ROSA, Font.PLAIN, 11));
         panelPerfil.add(textosPerfil, BorderLayout.CENTER);
 
         JButton btnSalir = new JButton("Salir");
@@ -138,9 +137,12 @@ public class VistaAdmin extends JFrame {
         btnSalir.setForeground(Color.WHITE);
         btnSalir.setFocusPainted(false);
         btnSalir.setBorderPainted(false);
-        btnSalir.addActionListener(e -> {
-            dispose();
-            new MenuPrincipal().setVisible(true);
+        btnSalir.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+                new MenuPrincipal().setVisible(true);
+            }
         });
         panelPerfil.add(btnSalir, BorderLayout.EAST);
 
@@ -148,8 +150,15 @@ public class VistaAdmin extends JFrame {
         return sidebar;
     }
 
+    private JLabel crearEtiqueta(String texto, Color color, int estilo, int tamano) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setForeground(color);
+        lbl.setFont(new Font("SansSerif", estilo, tamano));
+        return lbl;
+    }
+
     private JButton crearBotonMenu(String texto, String rutaIcono) {
-        JButton btn = new JButton(texto);
+        final JButton btn = new JButton(texto);
         btn.setMaximumSize(new Dimension(210, 44));
         btn.setPreferredSize(new Dimension(210, 44));
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -198,9 +207,14 @@ public class VistaAdmin extends JFrame {
         topBar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(ROSA, 1),
                 BorderFactory.createEmptyBorder(6, 12, 6, 12)));
+        topBar.add(new JLabel(DatosCosmos.cargarIcono("/recursos/buscar_32.png", 20, 20)), BorderLayout.WEST);
 
-        JLabel lblIconBuscar = new JLabel(DatosCosmos.cargarIcono("/recursos/buscar_32.png", 20, 20));
-        topBar.add(lblIconBuscar, BorderLayout.WEST);
+        ActionListener buscar = new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                actualizarCatalogo(txtBuscar.getText().trim());
+            }
+        };
 
         txtBuscar = new JTextField();
         txtBuscar.setBackground(CAMPO);
@@ -208,7 +222,7 @@ public class VistaAdmin extends JFrame {
         txtBuscar.setCaretColor(Color.WHITE);
         txtBuscar.setBorder(null);
         txtBuscar.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        txtBuscar.addActionListener(e -> actualizarCatalogo(txtBuscar.getText().trim()));
+        txtBuscar.addActionListener(buscar);
         topBar.add(txtBuscar, BorderLayout.CENTER);
 
         JButton btnBuscar = new JButton("Buscar");
@@ -216,7 +230,7 @@ public class VistaAdmin extends JFrame {
         btnBuscar.setForeground(Color.WHITE);
         btnBuscar.setFocusPainted(false);
         btnBuscar.setBorderPainted(false);
-        btnBuscar.addActionListener(e -> actualizarCatalogo(txtBuscar.getText().trim()));
+        btnBuscar.addActionListener(buscar);
         topBar.add(btnBuscar, BorderLayout.EAST);
 
         central.add(topBar, BorderLayout.NORTH);
@@ -251,57 +265,36 @@ public class VistaAdmin extends JFrame {
         panelGridCanciones.repaint();
     }
 
-    private JPanel crearTarjetaCancion(Cancion c) {
-        JPanel card = new JPanel(new BorderLayout(12, 0));
+    private JPanel crearTarjetaCancion(final Cancion c) {
+        final JPanel card = new JPanel(new BorderLayout(12, 0));
         card.setBackground(CAMPO);
         card.setPreferredSize(new Dimension(280, 95));
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0x2E, 0x2E, 0x2E), 1),
-                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        card.setBorder(crearBorde(new Color(0x2E, 0x2E, 0x2E)));
         card.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        JLabel lblImg = new JLabel(DatosCosmos.cargarIcono(c.getRutaImagen(), 70, 70));
-        card.add(lblImg, BorderLayout.WEST);
+        card.add(new JLabel(DatosCosmos.cargarIcono(c.getRutaImagen(), 70, 70)), BorderLayout.WEST);
 
         JPanel info = new JPanel(new GridLayout(3, 1, 0, 2));
         info.setOpaque(false);
-
-        JLabel lblTitulo = new JLabel(c.getTitulo());
-        lblTitulo.setForeground(Color.WHITE);
-        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 14));
-
-        JLabel lblArtista = new JLabel(c.getArtista() + " • " + c.getAlbum());
-        lblArtista.setForeground(new Color(0xB3, 0xB3, 0xB3));
-        lblArtista.setFont(new Font("SansSerif", Font.PLAIN, 12));
-
-        JLabel lblDur = new JLabel("Duración: " + c.getDuracion() + "  [" + c.getClave() + "]");
-        lblDur.setForeground(ROSA);
-        lblDur.setFont(new Font("SansSerif", Font.BOLD, 12));
-
-        info.add(lblTitulo);
-        info.add(lblArtista);
-        info.add(lblDur);
+        info.add(crearEtiqueta(c.getTitulo(), Color.WHITE, Font.BOLD, 14));
+        info.add(crearEtiqueta(c.getArtista() + " • " + c.getAlbum(), new Color(0xB3, 0xB3, 0xB3), Font.PLAIN, 12));
+        info.add(crearEtiqueta("Duración: " + c.getDuracion() + "  [" + c.getClave() + "]", ROSA, Font.BOLD, 12));
         card.add(info, BorderLayout.CENTER);
 
         card.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                panelDerecho.cargarCancion(c);
-            }
+            public void mouseClicked(MouseEvent e) { panelDerecho.cargarCancion(c); }
             @Override
-            public void mouseEntered(MouseEvent e) {
-                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(ROSA, 1),
-                        BorderFactory.createEmptyBorder(10, 12, 10, 12)));
-            }
+            public void mouseEntered(MouseEvent e) { card.setBorder(crearBorde(ROSA)); }
             @Override
-            public void mouseExited(MouseEvent e) {
-                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(new Color(0x2E, 0x2E, 0x2E), 1),
-                        BorderFactory.createEmptyBorder(10, 12, 10, 12)));
-            }
+            public void mouseExited(MouseEvent e) { card.setBorder(crearBorde(new Color(0x2E, 0x2E, 0x2E))); }
         });
 
         return card;
+    }
+
+    private javax.swing.border.Border crearBorde(Color color) {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(color, 1),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12));
     }
 }
